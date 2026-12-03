@@ -1,66 +1,127 @@
 
 from flask import Flask, request, render_template
+from datetime import datetime
 import random
 
 app = Flask(__name__)
 
 
-# 1. トップ画面
+# トップページ
 @app.route('/')
 def index():
     return render_template('index.html')
 
 
-# 2. じゃんけんの入力画面
+# じゃんけん入力画面
 @app.route('/janken')
 def janken():
     return render_template('janken_form.html')
 
 
-# 3. じゃんけんの結果画面
+# じゃんけん結果
 @app.route('/janken/play', methods=["POST"])
 def janken_play():
-    name = request.form.get("name")
-    hand = request.form.get("hand")
 
+    name = request.form.get("name")
     if not name:
         name = "名無しさん"
 
-    cpu = random.choice(["rock", "scissor", "paper"])
+    hand = request.form.get("hand")
+    is_settai = request.form.get("is_settai")
 
-    if hand == "rock":
-        if cpu == "scissor":
-            result_message = "{}の勝ち".format(name)
-        elif cpu == "paper":
-            result_message = "{}の負け".format(name)
-        else:
-            result_message = "引き分け"
+    # 接待モード
+    if is_settai:
+        if hand is None:
+            hand = "rock"
 
-    elif hand == "scissor":
-        if cpu == "paper":
-            result_message = "{}の勝ち".format(name)
-        elif cpu == "rock":
-            result_message = "{}の負け".format(name)
+        if hand == "rock":
+            cpu = "scissor"
+        elif hand == "scissor":
+            cpu = "paper"
+        elif hand == "paper":
+            cpu = "rock"
         else:
-            result_message = "引き分け"
+            cpu = random.choice(["rock", "scissor", "paper"])
+    else:
+        cpu = random.choice(["rock", "scissor", "paper"])
 
-    elif hand == "paper":
-        if cpu == "rock":
-            result_message = "{}の勝ち".format(name)
-        elif cpu == "scissor":
-            result_message = "{}の負け".format(name)
-        else:
-            result_message = "引き分け"
+    is_win = False
+
+    if hand is None:
+        result_message = "後出しはダメです。"
+
+    elif hand == cpu:
+        result_message = "あいこです。"
+
+    elif (
+        (hand == "rock" and cpu == "scissor")
+        or (hand == "scissor" and cpu == "paper")
+        or (hand == "paper" and cpu == "rock")
+    ):
+        result_message = "{}の勝ち".format(name)
+        is_win = True
 
     else:
-        result_message = "後出しはダメです。"
+        result_message = "{}の負け".format(name)
 
     return render_template(
         'janken_play.html',
         result_message=result_message,
         name=name,
         hand=hand,
-        cpu=cpu
+        cpu=cpu,
+        is_win=is_win
+    )
+
+
+# 占い入力画面
+@app.route('/uranai')
+def uranai():
+    return render_template('uranai_form.html')
+
+
+# 占い結果
+@app.route('/uranai/play', methods=["POST"])
+def uranai_play():
+
+    name = request.form.get("name", "").strip()
+    birthday = request.form.get("birthday", "")
+
+    messages = {
+        5: "最高の一日になります！何事もうまくいくでしょう。",
+        4: "良いことがありそうです。積極的に行動しましょう。",
+        3: "平穏な一日です。いつも通りのペースを大切に。",
+        2: "少し注意が必要な日です。忘れ物に気をつけましょう。",
+        1: "今日は無理をせず、ゆっくり休むのが吉です。"
+    }
+
+    try:
+        if not name or not birthday:
+            raise ValueError
+
+        birth_date = datetime.strptime(birthday, "%Y-%m-%d")
+
+        today_int = int(datetime.now().strftime("%Y%m%d"))
+        birth_int = int(birth_date.strftime("%Y%m%d"))
+
+        diff = abs(today_int - birth_int)
+
+        results_table = [5, 1, 3, 2, 4]
+        index = (diff * len(name)) % 5
+
+        uranai_rank = results_table[index]
+        result_message = messages[uranai_rank]
+
+    except (ValueError, TypeError):
+        name = name if name else "未入力"
+        uranai_rank = 1
+        result_message = "入力不備で占えませんでした"
+
+    return render_template(
+        'uranai_play.html',
+        name=name,
+        uranai_rank=uranai_rank,
+        result_message=result_message
     )
 
 
