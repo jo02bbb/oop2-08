@@ -22,11 +22,15 @@ def janken():
 @app.route('/janken/play', methods=["POST"])
 def janken_play():
 
+    # 名前を取得
     name = request.form.get("name")
     if not name:
         name = "名無しさん"
 
-    hand = request.form.get("hand")
+    # プレイヤーの手を取得
+    hand = request.form.get("hand", None)
+
+    # 接待モードの確認
     is_settai = request.form.get("is_settai")
 
     # 接待モード
@@ -45,6 +49,7 @@ def janken_play():
     else:
         cpu = random.choice(["rock", "scissor", "paper"])
 
+    # 勝敗判定
     is_win = False
 
     if hand is None:
@@ -99,13 +104,17 @@ def uranai_play():
         if not name or not birthday:
             raise ValueError
 
+        # 生年月日を日付に変換
         birth_date = datetime.strptime(birthday, "%Y-%m-%d")
 
+        # 今日と誕生日をyyyyMMdd形式の整数に変換
         today_int = int(datetime.now().strftime("%Y%m%d"))
         birth_int = int(birth_date.strftime("%Y%m%d"))
 
+        # 日付の差の絶対値
         diff = abs(today_int - birth_int)
 
+        # 占い結果を計算
         results_table = [5, 1, 3, 2, 4]
         index = (diff * len(name)) % 5
 
