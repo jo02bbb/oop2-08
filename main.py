@@ -5,19 +5,16 @@ import random
 app = Flask(__name__)
 
 
-# トップページ
 @app.route('/')
 def index():
     return render_template('index.html')
 
 
-# じゃんけん入力画面
 @app.route('/janken')
 def janken():
     return render_template('janken_form.html')
 
 
-# じゃんけん結果
 @app.route('/janken/play', methods=["POST"])
 def janken_play():
 
@@ -37,7 +34,7 @@ def janken_play():
         if hand is None:
             hand = "rock"
 
-        # プレイヤーの手に必ず負ける手をCPUに設定
+        # CPUが必ず負ける手を選ぶ
         if hand == "rock":
             cpu = "scissor"
         elif hand == "scissor":
@@ -46,14 +43,11 @@ def janken_play():
             cpu = "rock"
         else:
             cpu = random.choice(["rock", "scissor", "paper"])
-
     else:
-        # 通常モードはCPUの手をランダムに決める
+        # 通常モードはランダム
         cpu = random.choice(["rock", "scissor", "paper"])
 
     # 勝敗判定
-    is_win = False
-
     if hand is None:
         result_message = "後出しはダメです。"
 
@@ -66,19 +60,16 @@ def janken_play():
         or (hand == "paper" and cpu == "rock")
     ):
         result_message = "{}の勝ち".format(name)
-        is_win = True
 
     else:
         result_message = "{}の負け".format(name)
 
-    # 結果画面を表示
     return render_template(
         'janken_play.html',
         result_message=result_message,
         name=name,
         hand=hand,
-        cpu=cpu,
-        is_win=is_win
+        cpu=cpu
     )
 
 

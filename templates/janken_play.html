@@ -11,9 +11,7 @@
     <main>
         <h1>じゃんけん結果</h1>
 
-        <h2>
-            {{ name }}さんの手
-        </h2>
+        <h2>{{ name }}さんの手</h2>
 
         {% if hand == "rock" %}
             <img src="{{ url_for('static', filename='janken_gu.png') }}" alt="グー" width="150">
@@ -35,11 +33,7 @@
             <img src="{{ url_for('static', filename='janken_pa.png') }}" alt="パー" width="150">
         {% endif %}
 
-        {% if is_win %}
-            <h2 style="color: red;">{{ result_message }}</h2>
-        {% else %}
-            <h2>{{ result_message }}</h2>
-        {% endif %}
+        <h2>{{ result_message }}</h2>
 
         <button type="button" onclick="history.back()">戻る</button>
     </main>
