@@ -5,55 +5,64 @@ import random
 app = Flask(__name__)
 
 
-# 1. トップ画面
 @app.route('/')
 def index():
     return render_template('index.html')
 
 
-# 2. じゃんけんの入力画面
 @app.route('/janken')
 def janken():
     return render_template('janken_form.html')
 
 
-# 3. じゃんけんの結果画面
 @app.route('/janken/play', methods=["POST"])
 def janken_play():
-    name = request.form.get("name")
-    hand = request.form.get("hand")
 
+    # 名前を取得
+    name = request.form.get("name")
     if not name:
         name = "名無しさん"
 
-    cpu = random.choice(["rock", "scissor", "paper"])
+    # プレイヤーの手を取得
+    hand = request.form.get("hand", None)
 
-    if hand == "rock":
-        if cpu == "scissor":
-            result_message = "{}の勝ち".format(name)
-        elif cpu == "paper":
-            result_message = "{}の負け".format(name)
-        else:
-            result_message = "引き分け"
+    # 接待モードの確認
+    is_settai = request.form.get("is_settai")
 
-    elif hand == "scissor":
-        if cpu == "paper":
-            result_message = "{}の勝ち".format(name)
-        elif cpu == "rock":
-            result_message = "{}の負け".format(name)
-        else:
-            result_message = "引き分け"
+    if is_settai:
+        # 手が未選択ならグーとして扱う
+        if hand is None:
+            hand = "rock"
 
-    elif hand == "paper":
-        if cpu == "rock":
-            result_message = "{}の勝ち".format(name)
-        elif cpu == "scissor":
-            result_message = "{}の負け".format(name)
+        # CPUが必ず負ける手を選ぶ
+        if hand == "rock":
+            cpu = "scissor"
+        elif hand == "scissor":
+            cpu = "paper"
+        elif hand == "paper":
+            cpu = "rock"
         else:
-            result_message = "引き分け"
+            cpu = random.choice(["rock", "scissor", "paper"])
+    else:
+        # 通常モードはランダム
+        cpu = random.choice(["rock", "scissor", "paper"])
+
+    # 勝敗判定
+    if hand is None:
+        result_message = "後出しはダメです。"
+
+    elif hand == cpu:
+        result_message = "あいこです。"
+
+    elif (
+        (hand == "rock" and cpu == "scissor")
+        or (hand == "scissor" and cpu == "paper")
+        or (hand == "paper" and cpu == "rock")
+    ):
+        result_message = "{}の勝ち".format(name)
 
     else:
-        result_message = "後出しはダメです。"
+        result_message = "{}の負け".format(name)
 
     return render_template(
         'janken_play.html',
