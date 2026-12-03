@@ -1,0 +1,91 @@
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: sans-serif;
+    text-align: center;
+    background-color: #f5f5f5;
+    padding: 40px 20px;
+}
+
+main {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 30px;
+    background-color: white;
+    border-radius: 15px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+h1 {
+    margin-bottom: 30px;
+}
+
+.name_input {
+    margin-bottom: 25px;
+}
+
+.name_input input {
+    padding: 8px;
+    font-size: 16px;
+}
+
+#is_settai {
+    margin-left: 10px;
+}
+
+label[for="is_settai"] {
+    cursor: pointer;
+}
+
+#janken_hand {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 15px;
+    border: none;
+    margin: 25px 0;
+}
+
+#janken_hand input {
+    display: none;
+}
+
+#janken_hand label {
+    cursor: pointer;
+    padding: 5px;
+    border: 3px solid transparent;
+    border-radius: 12px;
+}
+
+#janken_hand label:hover {
+    background-color: #eeeeee;
+}
+
+#janken_hand input:checked + label {
+    border-color: #667eea;
+    background-color: #eeeeff;
+}
+
+#janken_hand img {
+    max-width: 100%;
+    height: auto;
+}
+
+button {
+    padding: 12px 35px;
+    border: none;
+    border-radius: 8px;
+    background-color: #667eea;
+    color: white;
+    font-size: 18px;
+    cursor: pointer;
+}
+
+button:hover {
+    background-color: #5145a5;
+}
